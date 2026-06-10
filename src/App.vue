@@ -255,7 +255,7 @@ const confirm = useConfirm()
 const toast = useToast()
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
 
-const showPaused = ref(false)
+const showPaused = ref(true)
 const showDetailedCreatedTime = ref(false)
 const loading = ref(false)
 const messageLoading = ref(false)
