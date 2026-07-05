@@ -117,8 +117,8 @@
         </div>
 
         <div v-else-if="!loading && !crons.length" class="placeholder-container">
-          <i class="pi pi-clock placeholder-icon" />
-          <span>{{ t('no_crons') }}</span>
+          <img :src="cronsPlaceholder" :alt="t('no_crons')" class="placeholder-image" />
+          <span class="placeholder-text">{{ t('no_crons') }}</span>
         </div>
 
         <Popover ref="actionPopover">
@@ -246,6 +246,7 @@ import Toast from 'primevue/toast'
 import ToggleSwitch from 'primevue/toggleswitch'
 import Toolbar from 'primevue/toolbar'
 import EventJsonRenderer from './components/EventJsonRenderer.vue'
+import cronsPlaceholder from './assets/claw-timer-bkgd.png'
 
 dayjs.extend(duration)
 
@@ -480,6 +481,7 @@ const refreshCrons = async () => {
   loading.value = true
   try {
     if (isLayoutDebug) {
+      // crons.value = [] /* uncomment to test placeholder image */
       crons.value = mockCrons()
       pagination.value.totalItems = 42
       pagination.value.totalPages = 9
@@ -892,10 +894,17 @@ onMounted(() => {
   border-color: var(--p-surface-600);
 }
 
-.placeholder-icon {
-  color: var(--p-primary-500);
-  font-size: 3rem;
-  opacity: 0.5;
+.placeholder-image {
+  max-width: 520px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.3;
+}
+
+.placeholder-text {
+  color: var(--p-text-muted-color);
+  font-size: 1.125rem;
 }
 
 .drawer-content {
@@ -1060,6 +1069,10 @@ onMounted(() => {
 @media (max-width: 480px) {
   .show-paused-control {
     display: none;
+  }
+
+  .placeholder-image {
+    max-width: 200px;
   }
 
   .placeholder-container {

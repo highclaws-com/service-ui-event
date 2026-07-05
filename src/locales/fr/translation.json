@@ -12,7 +12,7 @@
   "created_at": "Cree",
   "state": "Etat",
   "toggle_time_format": "Changer le format de l'heure",
-  "no_crons": "Aucune tâche planifiée trouvée.",
+  "no_crons": "Veuillez demander à votre assistant IA d'ajouter des tâches planifiées.",
   "event_messages": "Historique d'exécution",
   "mark_read": "Marquer comme lu",
   "mark_unread": "Marquer comme non lu",

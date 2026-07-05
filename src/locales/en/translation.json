@@ -12,7 +12,7 @@
   "created_at": "Created",
   "state": "State",
   "toggle_time_format": "Toggle time format",
-  "no_crons": "No scheduled tasks found.",
+  "no_crons": "Please ask your AI assistant to add scheduled tasks.",
   "event_messages": "Run History",
   "mark_read": "Mark as read",
   "mark_unread": "Mark as unread",

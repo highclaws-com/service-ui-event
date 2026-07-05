@@ -12,7 +12,7 @@
   "created_at": "作成日時",
   "state": "状態",
   "toggle_time_format": "時刻表示を切り替え",
-  "no_crons": "スケジュールされたタスクはありません。",
+  "no_crons": "AIアシスタントにスケジュールされたタスクの追加を依頼してください。",
   "event_messages": "実行履歴",
   "mark_read": "既読にする",
   "mark_unread": "未読にする",
