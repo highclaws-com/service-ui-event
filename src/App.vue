@@ -278,33 +278,33 @@ const actionPopover = ref()
 const activeCron = ref(null)
 const langMenu = ref()
 const isDark = ref(false)
-const currentLocale = ref(i18next.language || 'en')
+const currentLocale = ref(i18next.language || 'en-US')
 
 const langItems = [
-  { label: 'English', command: () => i18next.changeLanguage('en') },
-  { label: '中文', command: () => i18next.changeLanguage('zh') },
-  { label: 'Français', command: () => i18next.changeLanguage('fr') },
-  { label: '日本語', command: () => i18next.changeLanguage('ja') },
+  { label: 'English', command: () => i18next.changeLanguage('en-US') },
+  { label: '简体中文', command: () => i18next.changeLanguage('zh-CN') },
+  { label: 'Français', command: () => i18next.changeLanguage('fr-FR') },
+  { label: '日本語', command: () => i18next.changeLanguage('ja-JP') },
 ]
 
 const setDayjsLocale = (lng) => {
-  if (lng === 'zh') dayjs.locale('zh-cn')
-  else if (lng === 'fr') dayjs.locale('fr')
-  else if (lng === 'ja') dayjs.locale('ja')
+  if (lng === 'zh-CN') dayjs.locale('zh-cn')
+  else if (lng === 'fr-FR') dayjs.locale('fr')
+  else if (lng === 'ja-JP') dayjs.locale('ja')
   else dayjs.locale('en')
 }
 
 const cronstrueLocale = (lng) => {
-  if (lng === 'zh') return 'zh_CN'
-  if (lng === 'fr') return 'fr'
-  if (lng === 'ja') return 'ja'
+  if (lng === 'zh-CN') return 'zh_CN'
+  if (lng === 'fr-FR') return 'fr'
+  if (lng === 'ja-JP') return 'ja'
   return 'en'
 }
 
 const spaceChineseCronText = (text) => text.replaceAll('在', '在 ').replaceAll('在  ', '在 ')
 
 watch(() => i18next.language, () => {
-  currentLocale.value = i18next.language || 'en'
+  currentLocale.value = i18next.language || 'en-US'
   setDayjsLocale(currentLocale.value)
 
   if (i18next.exists('primevue', { returnObjects: true })) {
@@ -648,7 +648,7 @@ const cronText = (expr) => {
       locale: cronstrueLocale(currentLocale.value),
       use24HourTimeFormat: true,
     })
-    return currentLocale.value.startsWith('zh') ? spaceChineseCronText(text) : text
+    return currentLocale.value === 'zh-CN' ? spaceChineseCronText(text) : text
   } catch {
     return expr
   }

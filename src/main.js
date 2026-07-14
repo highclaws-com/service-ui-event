@@ -18,10 +18,10 @@ import Nora from '@primeuix/themes/nora'
 import 'primeicons/primeicons.css'
 import './style.css'
 
-import enTranslation from './locales/en/translation.json'
-import zhTranslation from './locales/zh/translation.json'
-import frTranslation from './locales/fr/translation.json'
-import jaTranslation from './locales/ja/translation.json'
+import enTranslation from './locales/en-US/translation.json'
+import zhTranslation from './locales/zh-CN/translation.json'
+import frTranslation from './locales/fr-FR/translation.json'
+import jaTranslation from './locales/ja-JP/translation.json'
 
 dayjs.extend(relativeTime)
 dayjs.extend(localizedFormat)
@@ -51,19 +51,19 @@ const HighClawsThemePreset = definePreset(Nora, {
 
 const setDayjsLocale = (lng) => {
   if (!lng) return
-  const normalizedLng = lng.toLowerCase().startsWith('zh') ? 'zh-cn' : lng
+  const normalizedLng = lng === 'zh-CN' ? 'zh-cn' : lng
   dayjs.locale(normalizedLng)
 }
 
 i18next
   .use(LanguageDetector)
   .init({
-    fallbackLng: 'en',
+    fallbackLng: 'en-US',
     resources: {
-      en: { translation: enTranslation },
-      zh: { translation: zhTranslation },
-      fr: { translation: frTranslation },
-      ja: { translation: jaTranslation },
+      'en-US': { translation: enTranslation },
+      'zh-CN': { translation: zhTranslation },
+      'fr-FR': { translation: frTranslation },
+      'ja-JP': { translation: jaTranslation },
     },
     detection: {
       order: ['querystring', 'cookie', 'localStorage', 'navigator'],
