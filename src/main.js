@@ -6,9 +6,14 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import localizedFormat from 'dayjs/plugin/localizedFormat'
+import 'dayjs/locale/de'
+import 'dayjs/locale/es'
 import 'dayjs/locale/fr'
 import 'dayjs/locale/ja'
+import 'dayjs/locale/ko'
+import 'dayjs/locale/pt-br'
 import 'dayjs/locale/zh-cn'
+import 'dayjs/locale/zh-tw'
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
 import ConfirmationService from 'primevue/confirmationservice'
@@ -19,9 +24,14 @@ import 'primeicons/primeicons.css'
 import './style.css'
 
 import enTranslation from './locales/en-US/translation.json'
-import zhTranslation from './locales/zh-CN/translation.json'
+import deTranslation from './locales/de-DE/translation.json'
 import frTranslation from './locales/fr-FR/translation.json'
+import zhTranslation from './locales/zh-CN/translation.json'
+import zhTwTranslation from './locales/zh-TW/translation.json'
 import jaTranslation from './locales/ja-JP/translation.json'
+import koTranslation from './locales/ko-KR/translation.json'
+import esTranslation from './locales/es-ES/translation.json'
+import ptTranslation from './locales/pt-BR/translation.json'
 
 dayjs.extend(relativeTime)
 dayjs.extend(localizedFormat)
@@ -50,9 +60,15 @@ const HighClawsThemePreset = definePreset(Nora, {
 })
 
 const setDayjsLocale = (lng) => {
-  if (!lng) return
-  const normalizedLng = lng === 'zh-CN' ? 'zh-cn' : lng
-  dayjs.locale(normalizedLng)
+  if (lng === 'de-DE') dayjs.locale('de')
+  else if (lng === 'fr-FR') dayjs.locale('fr')
+  else if (lng === 'zh-CN') dayjs.locale('zh-cn')
+  else if (lng === 'zh-TW') dayjs.locale('zh-tw')
+  else if (lng === 'ja-JP') dayjs.locale('ja')
+  else if (lng === 'ko-KR') dayjs.locale('ko')
+  else if (lng === 'es-ES') dayjs.locale('es')
+  else if (lng === 'pt-BR') dayjs.locale('pt-br')
+  else dayjs.locale('en')
 }
 
 i18next
@@ -61,9 +77,14 @@ i18next
     fallbackLng: 'en-US',
     resources: {
       'en-US': { translation: enTranslation },
-      'zh-CN': { translation: zhTranslation },
+      'de-DE': { translation: deTranslation },
       'fr-FR': { translation: frTranslation },
+      'zh-CN': { translation: zhTranslation },
+      'zh-TW': { translation: zhTwTranslation },
       'ja-JP': { translation: jaTranslation },
+      'ko-KR': { translation: koTranslation },
+      'es-ES': { translation: esTranslation },
+      'pt-BR': { translation: ptTranslation },
     },
     detection: {
       order: ['querystring', 'cookie', 'localStorage', 'navigator'],

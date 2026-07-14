@@ -227,9 +227,14 @@ import { useToast } from 'primevue/usetoast'
 import cronstrue from 'cronstrue/i18n.js'
 import dayjs from 'dayjs'
 import duration from 'dayjs/plugin/duration'
+import 'dayjs/locale/de'
+import 'dayjs/locale/es'
 import 'dayjs/locale/fr'
 import 'dayjs/locale/ja'
+import 'dayjs/locale/ko'
+import 'dayjs/locale/pt-br'
 import 'dayjs/locale/zh-cn'
+import 'dayjs/locale/zh-tw'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import ConfirmDialog from 'primevue/confirmdialog'
@@ -282,22 +287,37 @@ const currentLocale = ref(i18next.language || 'en-US')
 
 const langItems = [
   { label: 'English', command: () => i18next.changeLanguage('en-US') },
-  { label: '简体中文', command: () => i18next.changeLanguage('zh-CN') },
+  { label: 'Deutsch', command: () => i18next.changeLanguage('de-DE') },
   { label: 'Français', command: () => i18next.changeLanguage('fr-FR') },
+  { label: '简体中文', command: () => i18next.changeLanguage('zh-CN') },
+  { label: '繁體中文', command: () => i18next.changeLanguage('zh-TW') },
   { label: '日本語', command: () => i18next.changeLanguage('ja-JP') },
+  { label: '한국어', command: () => i18next.changeLanguage('ko-KR') },
+  { label: 'Español', command: () => i18next.changeLanguage('es-ES') },
+  { label: 'Português', command: () => i18next.changeLanguage('pt-BR') },
 ]
 
 const setDayjsLocale = (lng) => {
-  if (lng === 'zh-CN') dayjs.locale('zh-cn')
+  if (lng === 'de-DE') dayjs.locale('de')
   else if (lng === 'fr-FR') dayjs.locale('fr')
+  else if (lng === 'zh-CN') dayjs.locale('zh-cn')
+  else if (lng === 'zh-TW') dayjs.locale('zh-tw')
   else if (lng === 'ja-JP') dayjs.locale('ja')
+  else if (lng === 'ko-KR') dayjs.locale('ko')
+  else if (lng === 'es-ES') dayjs.locale('es')
+  else if (lng === 'pt-BR') dayjs.locale('pt-br')
   else dayjs.locale('en')
 }
 
 const cronstrueLocale = (lng) => {
-  if (lng === 'zh-CN') return 'zh_CN'
+  if (lng === 'de-DE') return 'de'
   if (lng === 'fr-FR') return 'fr'
+  if (lng === 'zh-CN') return 'zh_CN'
+  if (lng === 'zh-TW') return 'zh_TW'
   if (lng === 'ja-JP') return 'ja'
+  if (lng === 'ko-KR') return 'ko'
+  if (lng === 'es-ES') return 'es'
+  if (lng === 'pt-BR') return 'pt_BR'
   return 'en'
 }
 
@@ -648,7 +668,7 @@ const cronText = (expr) => {
       locale: cronstrueLocale(currentLocale.value),
       use24HourTimeFormat: true,
     })
-    return currentLocale.value === 'zh-CN' ? spaceChineseCronText(text) : text
+    return ['zh-CN', 'zh-TW'].includes(currentLocale.value) ? spaceChineseCronText(text) : text
   } catch {
     return expr
   }
