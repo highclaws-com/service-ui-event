@@ -747,8 +747,7 @@ onMounted(() => {
   backdrop-filter: blur(12px);
 }
 
-.p-dark .header-glass,
-:global(html.p-dark) .header-glass {
+.p-dark .header-glass {
   background: color-mix(in srgb, var(--p-surface-900) 60%, transparent);
   border-color: color-mix(in srgb, var(--p-surface-700) 30%, transparent);
 }
@@ -823,8 +822,7 @@ onMounted(() => {
   box-shadow: var(--p-card-shadow);
 }
 
-.p-dark .table-container,
-:global(html.p-dark) .table-container {
+.p-dark .table-container {
   background: var(--p-content-background, var(--p-surface-900));
 }
 
@@ -908,8 +906,7 @@ onMounted(() => {
   border-radius: var(--p-border-radius);
 }
 
-.p-dark .placeholder-container,
-:global(html.p-dark) .placeholder-container {
+.p-dark .placeholder-container {
   background: var(--p-surface-900);
   border-color: var(--p-surface-600);
 }
@@ -1035,8 +1032,7 @@ onMounted(() => {
   background: var(--p-surface-100);
 }
 
-.p-dark .popover-menu-item:hover,
-:global(html.p-dark) .popover-menu-item:hover {
+.p-dark .popover-menu-item:hover {
   background: var(--p-surface-700);
 }
 
@@ -1050,8 +1046,7 @@ onMounted(() => {
   margin: 0.25rem 0;
 }
 
-.p-dark .popover-separator,
-:global(html.p-dark) .popover-separator {
+.p-dark .popover-separator {
   background: var(--p-surface-700);
 }
 
