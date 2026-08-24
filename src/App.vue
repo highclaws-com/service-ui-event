@@ -100,8 +100,27 @@
             <Column style="width: 5rem; min-width: 5rem">
               <template #body="slotProps">
                 <div class="action-buttons">
-                  <Button v-if="slotProps.data.has_msgs" type="button" :icon="slotProps.data.read ? 'pi pi-circle' : 'pi pi-check-circle'" severity="primary" text rounded v-tooltip.top="slotProps.data.read ? t('mark_unread') : t('mark_read')" :aria-label="slotProps.data.read ? t('mark_unread') : t('mark_read')" @click.stop="toggleRead(slotProps.data, { refreshMessages: false })" />
-                  <Button type="button" icon="pi pi-ellipsis-v" severity="secondary" text rounded v-tooltip.top="t('more_actions')" :aria-label="t('more_actions')" @click="openActionMenu($event, slotProps.data)" />
+                  <Button
+                    v-if="slotProps.data.has_msgs"
+                    type="button"
+                    :icon="slotProps.data.read ? 'pi pi-check-circle' : 'pi pi-circle'"
+                    severity="primary"
+                    text
+                    rounded
+                    v-tooltip.top="slotProps.data.read ? t('mark_unread') : t('mark_read')"
+                    :aria-label="slotProps.data.read ? t('mark_unread') : t('mark_read')"
+                    @click.stop="toggleRead(slotProps.data, { refreshMessages: false })"
+                  />
+                  <Button
+                    type="button"
+                    icon="pi pi-ellipsis-v"
+                    severity="secondary"
+                    text
+                    rounded
+                    v-tooltip.top="t('more_actions')"
+                    :aria-label="t('more_actions')"
+                    @click="openActionMenu($event, slotProps.data)"
+                  />
                 </div>
               </template>
             </Column>
