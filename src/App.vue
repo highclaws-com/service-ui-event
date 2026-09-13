@@ -40,7 +40,7 @@
         </Toolbar>
 
         <div class="table-container" v-if="crons.length">
-          <DataTable :value="crons" class="cron-table" dataKey="id">
+          <DataTable :value="crons" class="cron-table" dataKey="key">
             <Column field="name" style="width: 40%; min-width: 20rem">
               <template #header>
                 <div class="sortable-header" @click="toggleSort('name')">
@@ -55,6 +55,7 @@
                   </OverlayBadge>
                   <i v-else :class="['pi', scheduleIcon(slotProps.data), 'cron-icon', { watched: slotProps.data.watching }]" />
                   <span class="cron-label-text">{{ slotProps.data.name || slotProps.data.id }}</span>
+                  <Tag :value="slotProps.data.profile_display_name || slotProps.data.profile" severity="secondary" class="profile-badge" />
                 </button>
               </template>
             </Column>
@@ -165,6 +166,7 @@
           <span v-if="selectedCron" class="drawer-title cron-label">
             <i :class="['pi', scheduleIcon(selectedCron), 'cron-icon', { watched: selectedCron.watching }]" />
             <span class="cron-label-text">{{ selectedCron.name || selectedCron.id }}</span>
+            <Tag :value="selectedCron.profile_display_name || selectedCron.profile" severity="secondary" class="profile-badge" />
           </span>
           <span v-else class="drawer-title">{{ t('event_messages') }}</span>
         </div>
@@ -293,7 +295,7 @@ const pagination = ref({
   totalItems: 0,
   totalPages: 0,
 })
-const selectedCronId = ref(null)
+const selectedCronKey = ref(null)
 const selectedMessages = ref([])
 const drawerVisible = ref(false)
 const sortField = ref('next_run_at')
@@ -356,7 +358,13 @@ watch(() => i18next.language, () => {
 
 const apiBase = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
 
-const selectedCron = computed(() => crons.value.find((cron) => cron.id === selectedCronId.value) || null)
+const selectedCron = computed(() => crons.value.find((cron) => cron.key === selectedCronKey.value) || null)
+
+const cronPath = (cron, action) => {
+  const profile = encodeURIComponent(cron.profile)
+  const id = encodeURIComponent(cron.id)
+  return `/api/v1/profiles/${profile}/crons/${id}/${action}`
+}
 
 const actionMenuItems = computed(() => {
   const cron = activeCron.value
@@ -411,7 +419,7 @@ const mockCrons = () => [
     watching: true,
   },
   {
-    id: 'f10aed8ce057',
+    id: 'd174d62c7936',
     name: 'Every 2 minutes: Chinese poem',
     prompt: 'Write a short Chinese poem in a random current mood. Output only the poem.',
     script: null,
@@ -460,7 +468,15 @@ const mockCrons = () => [
     has_msgs: true,
     watching: true,
   },
-]
+].map((cron, index) => {
+  const profile = index % 2 === 0 ? 'default' : 'research'
+  return {
+    ...cron,
+    profile,
+    profile_display_name: profile === 'default' ? 'Primary' : 'Research',
+    key: `${profile}:${cron.id}`,
+  }
+})
 
 const mockMsgs = (cron) => [
   {
@@ -540,6 +556,13 @@ const refreshCrons = async () => {
       pagination.value.totalItems = data.total
       pagination.value.totalPages = Math.ceil(pagination.value.totalItems / pagination.value.limit)
       totalUnreadCount.value = data.total_unread
+      const profileErrors = Object.entries(data.profile_errors || {})
+      if (profileErrors.length) {
+        const detail = profileErrors
+          .map(([profile, error]) => `${profile}: ${error.detail || error.status_code || t('error')}`)
+          .join('; ')
+        toast.add({ severity: 'warn', summary: t('error'), detail, life: 6000 })
+      }
     }
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: err.message, life: 4000 })
@@ -556,7 +579,7 @@ const loadMessages = async (cron) => {
     if (isLayoutDebug) {
       selectedMessages.value = mockMsgs(cron)
     } else {
-      const data = await requestJson(`/api/v1/crons/${cron.id}/msgs`)
+      const data = await requestJson(cronPath(cron, 'msgs'))
       selectedMessages.value = data.data || []
     }
   } catch (err) {
@@ -572,7 +595,7 @@ const refreshAll = async () => {
 }
 
 const openCron = async (cron) => {
-  selectedCronId.value = cron.id
+  selectedCronKey.value = cron.key
   drawerVisible.value = true
   if (!cron.read) {
     await toggleRead(cron, { refreshMessages: false })
@@ -582,21 +605,21 @@ const openCron = async (cron) => {
 
 const toggleRead = async (cron, options = {}) => {
   if (!cron || isLayoutDebug) return
-  await requestJson(`/api/v1/crons/${cron.id}/read`, { method: 'POST' })
+  await requestJson(cronPath(cron, 'read'), { method: 'POST' })
   await refreshCrons()
-  if (options.refreshMessages !== false && selectedCronId.value === cron.id) await loadMessages(cron)
+  if (options.refreshMessages !== false && selectedCronKey.value === cron.key) await loadMessages(cron)
 }
 
 const toggleWatch = async (cron) => {
   if (!cron || isLayoutDebug) return
-  await requestJson(`/api/v1/crons/${cron.id}/watch`, { method: 'POST' })
+  await requestJson(cronPath(cron, 'watch'), { method: 'POST' })
   await refreshCrons()
 }
 
 const toggleActive = async (cron) => {
   if (!cron || isLayoutDebug) return
   const action = cron.enabled && cron.state !== 'paused' ? 'pause' : 'resume'
-  await requestJson(`/api/v1/crons/${cron.id}/${action}`, { method: 'POST' })
+  await requestJson(cronPath(cron, action), { method: 'POST' })
   await refreshCrons()
 }
 
@@ -613,10 +636,10 @@ const confirmDelete = (cron) => {
 
 const deleteCron = async (cron) => {
   if (isLayoutDebug) return
-  await requestJson(`/api/v1/crons/${cron.id}`, { method: 'DELETE' })
+  await requestJson(cronPath(cron, 'delete'), { method: 'DELETE' })
   await refreshCrons()
-  if (selectedCronId.value === cron.id) {
-    selectedCronId.value = null
+  if (selectedCronKey.value === cron.key) {
+    selectedCronKey.value = null
     selectedMessages.value = []
     drawerVisible.value = false
   }
@@ -887,6 +910,11 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.profile-badge {
+  flex: 0 0 auto;
+  max-width: 10rem;
 }
 
 .cron-name:hover {
