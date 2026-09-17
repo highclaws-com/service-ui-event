@@ -484,6 +484,23 @@ const mockCrons = () => [
     has_msgs: true,
     watching: true,
   },
+  {
+    id: 'b22df0000002',
+    name: 'One-time deploy check',
+    prompt: 'Verify the deployment succeeded and report.',
+    script: null,
+    no_agent: false,
+    schedule: { kind: 'once', run_at: dayjs().add(20, 'minute').toISOString(), display: 'once in 20m' },
+    schedule_display: 'once in 20m',
+    enabled: false,
+    state: 'paused',
+    created_at: dayjs().subtract(10, 'minute').toISOString(),
+    next_run_at: dayjs().add(20, 'minute').toISOString(),
+    repeat: { times: 1, completed: 0 },
+    read: true,
+    has_msgs: false,
+    watching: false,
+  },
 ]
 
 const mockMsgs = (cron) => [
