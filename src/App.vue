@@ -159,6 +159,7 @@
                 v-else
                 class="popover-menu-item"
                 :class="{ danger: item.danger }"
+                :style="item.disabled ? { opacity: 0.5, pointerEvents: 'none' } : {}"
                 @click="item.command(); actionPopover.hide()"
               >
                 <i :class="item.icon" />
@@ -372,6 +373,10 @@ const apiBase = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
 
 const selectedCron = computed(() => crons.value.find((cron) => cron.id === selectedCronId.value) || null)
 
+const isExpiredOneshot = (cron) =>
+  cron.schedule?.kind === 'once'
+  && !dayjs(cron.schedule.run_at).isAfter(dayjs())
+
 const actionMenuItems = computed(() => {
   const cron = activeCron.value
   if (!cron) return []
@@ -387,6 +392,7 @@ const actionMenuItems = computed(() => {
       key: 'active',
       label: isActive ? t('pause') : t('activate'),
       icon: isActive ? 'pi pi-pause' : 'pi pi-play',
+      disabled: !isActive && isExpiredOneshot(cron),
       command: () => toggleActive(cron),
     },
     { key: 'delete-separator', separator: true },
