@@ -29,6 +29,7 @@
   "confirm_delete_cron": "Are you sure you want to delete '{{name}}'?",
   "cancel": "Cancel",
   "error": "Error occurred",
+  "err_request_failed": "Request failed, please try again.",
   "silent": "Silent run",
   "run_context": "Detailed run parameters",
   "raw_json": "Raw JSON",

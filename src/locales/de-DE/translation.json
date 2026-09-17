@@ -29,6 +29,7 @@
   "confirm_delete_cron": "Möchtest du '{{name}}' wirklich löschen?",
   "cancel": "Abbrechen",
   "error": "Ein Fehler ist aufgetreten",
+  "err_request_failed": "Anfrage fehlgeschlagen. Bitte erneut versuchen.",
   "silent": "Stille Ausführung",
   "run_context": "Detaillierte Ausführungsparameter",
   "raw_json": "Rohes JSON",

@@ -29,6 +29,7 @@
   "confirm_delete_cron": "确定要删除“{{name}}”吗？",
   "cancel": "取消",
   "error": "发生错误",
+  "err_request_failed": "请求失败，请重试。",
   "silent": "静默运行",
   "run_context": "详细运行参数",
   "raw_json": "原始 JSON",

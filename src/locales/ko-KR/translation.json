@@ -29,6 +29,7 @@
   "confirm_delete_cron": "'{{name}}'을(를) 삭제하시겠습니까?",
   "cancel": "취소",
   "error": "오류가 발생했습니다",
+  "err_request_failed": "요청에 실패했습니다. 다시 시도해 주세요.",
   "silent": "무음 실행",
   "run_context": "상세 실행 매개변수",
   "raw_json": "원시 JSON",

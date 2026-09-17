@@ -5,12 +5,23 @@
 
     <Toolbar class="header-glass">
       <template #start>
-        <div class="title-block">
-          <OverlayBadge v-if="totalUnreadCount > 0" :value="totalUnreadCount > 10 ? '10+' : totalUnreadCount" severity="danger">
-            <i class="pi pi-calendar" />
-          </OverlayBadge>
-          <i v-else class="pi pi-calendar" />
-          <span class="toolbar-title">{{ t('app_title') }}</span>
+        <div class="header-start">
+          <div class="title-block">
+            <OverlayBadge v-if="totalUnreadCount > 0" :value="totalUnreadCount > 10 ? '10+' : totalUnreadCount" severity="danger">
+              <i class="pi pi-calendar" />
+            </OverlayBadge>
+            <i v-else class="pi pi-calendar" />
+            <span class="toolbar-title">{{ t('app_title') }}</span>
+          </div>
+          <Select
+            v-model="selectedProfile"
+            :options="agents"
+            :optionLabel="agent => agent.display_name || agent.id"
+            optionValue="id"
+            aria-label="Agent"
+            :disabled="loading || messageLoading"
+            @change="changeProfile"
+          />
         </div>
       </template>
       <template #end>
@@ -268,6 +279,7 @@ import Popover from 'primevue/popover'
 import Tag from 'primevue/tag'
 import Toast from 'primevue/toast'
 import ToggleSwitch from 'primevue/toggleswitch'
+import Select from 'primevue/select'
 import Toolbar from 'primevue/toolbar'
 import EventJsonRenderer from './components/EventJsonRenderer.vue'
 import cronsPlaceholder from './assets/claw-timer-bkgd.png'
@@ -281,6 +293,8 @@ const toast = useToast()
 const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
 
 const showPaused = ref(true)
+const agents = ref([])
+const selectedProfile = ref('default')
 const showDetailedCreatedTime = ref(false)
 const loading = ref(false)
 const messageLoading = ref(false)
@@ -386,8 +400,12 @@ const actionMenuItems = computed(() => {
   ]
 })
 
-const requestJson = async (path, options = {}) => {
-  const response = await fetch(`${apiBase}${path}`, options)
+const requestJson = async (path, profile, options = {}) => {
+  const separator = path.includes('?') ? '&' : '?'
+  const response = await fetch(
+    `${apiBase}${path}${separator}profile=${encodeURIComponent(profile)}`,
+    options
+  )
   const data = await response.json()
   if (!response.ok) throw new Error(data.detail || data.error || response.statusText)
   return data
@@ -535,14 +553,14 @@ const refreshCrons = async () => {
         sort_by: sortField.value,
         sort_order: sortStr,
       })
-      const data = await requestJson(`/api/v1/crons?${params}`)
+      const data = await requestJson(`/api/v1/crons?${params}`, selectedProfile.value)
       crons.value = data.data
       pagination.value.totalItems = data.total
       pagination.value.totalPages = Math.ceil(pagination.value.totalItems / pagination.value.limit)
       totalUnreadCount.value = data.total_unread
     }
   } catch (err) {
-    toast.add({ severity: 'error', summary: t('error'), detail: err.message, life: 4000 })
+    toast.add({ severity: 'error', summary: t('error'), detail: t('err_request_failed'), life: 4000 })
   } finally {
     loading.value = false
   }
@@ -556,11 +574,11 @@ const loadMessages = async (cron) => {
     if (isLayoutDebug) {
       selectedMessages.value = mockMsgs(cron)
     } else {
-      const data = await requestJson(`/api/v1/crons/${cron.id}/msgs`)
+      const data = await requestJson(`/api/v1/crons/${cron.id}/msgs`, cron.profile)
       selectedMessages.value = data.data || []
     }
   } catch (err) {
-    messageError.value = err.message
+    messageError.value = t('err_request_failed')
   } finally {
     messageLoading.value = false
   }
@@ -569,6 +587,18 @@ const loadMessages = async (cron) => {
 const refreshAll = async () => {
   await refreshCrons()
   if (selectedCron.value) await loadMessages(selectedCron.value)
+}
+
+const changeProfile = async () => {
+  drawerVisible.value = false
+  selectedCronId.value = null
+  selectedMessages.value = []
+  activeCron.value = null
+  actionPopover.value?.hide()
+  crons.value = []
+  totalUnreadCount.value = 0
+  pagination.value.page = 0
+  await refreshCrons()
 }
 
 const openCron = async (cron) => {
@@ -582,21 +612,21 @@ const openCron = async (cron) => {
 
 const toggleRead = async (cron, options = {}) => {
   if (!cron || isLayoutDebug) return
-  await requestJson(`/api/v1/crons/${cron.id}/read`, { method: 'POST' })
+  await requestJson(`/api/v1/crons/${cron.id}/read`, cron.profile, { method: 'POST' })
   await refreshCrons()
   if (options.refreshMessages !== false && selectedCronId.value === cron.id) await loadMessages(cron)
 }
 
 const toggleWatch = async (cron) => {
   if (!cron || isLayoutDebug) return
-  await requestJson(`/api/v1/crons/${cron.id}/watch`, { method: 'POST' })
+  await requestJson(`/api/v1/crons/${cron.id}/watch`, cron.profile, { method: 'POST' })
   await refreshCrons()
 }
 
 const toggleActive = async (cron) => {
   if (!cron || isLayoutDebug) return
   const action = cron.enabled && cron.state !== 'paused' ? 'pause' : 'resume'
-  await requestJson(`/api/v1/crons/${cron.id}/${action}`, { method: 'POST' })
+  await requestJson(`/api/v1/crons/${cron.id}/${action}`, cron.profile, { method: 'POST' })
   await refreshCrons()
 }
 
@@ -613,7 +643,7 @@ const confirmDelete = (cron) => {
 
 const deleteCron = async (cron) => {
   if (isLayoutDebug) return
-  await requestJson(`/api/v1/crons/${cron.id}`, { method: 'DELETE' })
+  await requestJson(`/api/v1/crons/${cron.id}`, cron.profile, { method: 'DELETE' })
   await refreshCrons()
   if (selectedCronId.value === cron.id) {
     selectedCronId.value = null
@@ -624,7 +654,7 @@ const deleteCron = async (cron) => {
 
 const markAllRead = async () => {
   if (isLayoutDebug) return
-  await requestJson('/api/v1/crons/read-all', { method: 'POST' })
+  await requestJson('/api/v1/crons/read-all', selectedProfile.value, { method: 'POST' })
   await refreshCrons()
 }
 
@@ -739,7 +769,7 @@ const toggleTheme = () => {
   localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
 }
 
-onMounted(() => {
+onMounted(async () => {
   const queryTheme = new URLSearchParams(window.location.search).get('theme')
   if (queryTheme === 'dark' || queryTheme === 'light') {
     localStorage.setItem('theme', queryTheme)
@@ -749,7 +779,18 @@ onMounted(() => {
     isDark.value = savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)
   }
   applyTheme(isDark.value)
-  refreshCrons()
+  try {
+    if (isLayoutDebug) {
+      agents.value = [{ id: 'default' }]
+    } else {
+      const response = await fetch('/mgr/api/v1/agents')
+      if (!response.ok) throw new Error(response.statusText)
+      agents.value = (await response.json()).agents
+    }
+    await refreshCrons()
+  } catch (err) {
+    toast.add({ severity: 'error', summary: t('error'), detail: t('err_request_failed'), life: 4000 })
+  }
 })
 </script>
 
@@ -769,6 +810,12 @@ onMounted(() => {
 .p-dark .header-glass {
   background: color-mix(in srgb, var(--p-surface-900) 60%, transparent);
   border-color: color-mix(in srgb, var(--p-surface-700) 30%, transparent);
+}
+
+.header-start {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .title-block,

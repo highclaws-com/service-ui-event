@@ -29,6 +29,7 @@
   "confirm_delete_cron": "「{{name}}」を削除してもよろしいですか？",
   "cancel": "キャンセル",
   "error": "エラーが発生しました",
+  "err_request_failed": "リクエストに失敗しました。もう一度お試しください。",
   "silent": "サイレント実行",
   "run_context": "詳細な実行パラメータ",
   "raw_json": "生 JSON",
