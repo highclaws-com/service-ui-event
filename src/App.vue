@@ -410,7 +410,7 @@ const requestJson = async (path, profile, options = {}) => {
   const separator = path.includes('?') ? '&' : '?'
   const response = await fetch(
     `${apiBase}${path}${separator}profile=${encodeURIComponent(profile)}`,
-    options
+    { ...options, headers: { Accept: 'application/json' } }
   )
   const data = await response.json()
   if (!response.ok) throw new Error(data.detail || data.error || response.statusText)
@@ -806,7 +806,9 @@ onMounted(async () => {
     if (isLayoutDebug) {
       agents.value = [{ id: 'default' }]
     } else {
-      const response = await fetch('/mgr/api/v1/agents')
+      const response = await fetch('/mgr/api/v1/agents', {
+        headers: { Accept: 'application/json' }
+      })
       if (!response.ok) throw new Error(response.statusText)
       agents.value = (await response.json()).agents
     }
