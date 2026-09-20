@@ -1,5 +1,6 @@
 {
   "app_title": "예약된 작업",
+  "default_agent": "기본_어시스턴트",
   "light_mode": "라이트 모드",
   "dark_mode": "다크 모드",
   "language": "언어",

@@ -16,7 +16,7 @@
           <Select
             v-model="selectedProfile"
             :options="agents"
-            :optionLabel="agent => agent.display_name || agent.id"
+            :optionLabel="agent => agent.display_name || t('default_agent')"
             optionValue="id"
             aria-label="Agent"
             :disabled="loading || messageLoading"

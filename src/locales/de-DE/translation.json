@@ -1,5 +1,6 @@
 {
   "app_title": "Geplante Aufgaben",
+  "default_agent": "Standardassistent",
   "light_mode": "Heller Modus",
   "dark_mode": "Dunkler Modus",
   "language": "Sprache",

@@ -1,5 +1,6 @@
 {
   "app_title": "定时任务",
+  "default_agent": "默认助手",
   "light_mode": "浅色模式",
   "dark_mode": "深色模式",
   "language": "语言",
