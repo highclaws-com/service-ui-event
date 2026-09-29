@@ -7,7 +7,7 @@
       <template #start>
         <div class="header-start">
           <div class="title-block">
-            <OverlayBadge v-if="totalUnreadCount > 0" :value="totalUnreadCount > 10 ? '10+' : totalUnreadCount" severity="danger">
+            <OverlayBadge v-if="totalUnreadCount > 0" :value="badgeValue(totalUnreadCount)" severity="danger">
               <i class="pi pi-calendar" />
             </OverlayBadge>
             <i v-else class="pi pi-calendar" />
@@ -21,7 +21,14 @@
             aria-label="Agent"
             :disabled="loading || messageLoading"
             @change="changeProfile"
-          />
+          >
+            <template #option="{ option }">
+              <div class="agent-option">
+                <span>{{ option.display_name || t('default_agent') }}</span>
+                <Badge v-if="unreadByProfile[option.id]" :value="badgeValue(unreadByProfile[option.id])" severity="danger" size="small" />
+              </div>
+            </template>
+          </Select>
         </div>
       </template>
       <template #end>
@@ -45,7 +52,7 @@
           <template #end>
             <div class="flex gap-2">
               <Button :label="t('refresh')" icon="pi pi-refresh" severity="secondary" :loading="loading" @click="refreshAll" />
-              <Button :label="t('mark_all_read')" icon="pi pi-check-circle" severity="primary" :disabled="totalUnreadCount === 0" @click="markAllRead" />
+              <Button :label="t('mark_all_read')" icon="pi pi-check-circle" severity="primary" :disabled="!unreadByProfile[selectedProfile]" @click="markAllRead" />
             </div>
           </template>
         </Toolbar>
@@ -266,6 +273,7 @@ import 'dayjs/locale/ko'
 import 'dayjs/locale/pt-br'
 import 'dayjs/locale/zh-cn'
 import 'dayjs/locale/zh-tw'
+import Badge from 'primevue/badge'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import ConfirmDialog from 'primevue/confirmdialog'
@@ -301,7 +309,8 @@ const loading = ref(false)
 const messageLoading = ref(false)
 const messageError = ref('')
 const crons = ref([])
-const totalUnreadCount = ref(0)
+const unreadByProfile = ref({})
+const totalUnreadCount = computed(() => Object.values(unreadByProfile.value).reduce((sum, count) => sum + count, 0))
 const pagination = ref({
   page: 0,
   limit: 5,
@@ -405,6 +414,8 @@ const actionMenuItems = computed(() => {
     },
   ]
 })
+
+const badgeValue = (count) => (count > 10 ? '10+' : count)
 
 const requestJson = async (path, profile, options = {}) => {
   const separator = path.includes('?') ? '&' : '?'
@@ -565,7 +576,7 @@ const refreshCrons = async () => {
       crons.value = mockCrons()
       pagination.value.totalItems = 42
       pagination.value.totalPages = 9
-      totalUnreadCount.value = 15
+      unreadByProfile.value = { default: 15 }
     } else {
       const offset = pagination.value.page * pagination.value.limit
       const sortStr = sortOrder.value === 1 ? 'asc' : 'desc'
@@ -580,7 +591,7 @@ const refreshCrons = async () => {
       crons.value = data.data
       pagination.value.totalItems = data.total
       pagination.value.totalPages = Math.ceil(pagination.value.totalItems / pagination.value.limit)
-      totalUnreadCount.value = data.total_unread
+      unreadByProfile.value = data.unread_by_profile || {}
     }
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: t('err_request_failed'), life: 4000 })
@@ -619,7 +630,6 @@ const changeProfile = async () => {
   activeCron.value = null
   actionPopover.value?.hide()
   crons.value = []
-  totalUnreadCount.value = 0
   pagination.value.page = 0
   await refreshCrons()
 }
@@ -882,6 +892,14 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.agent-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .toolbar-title {
