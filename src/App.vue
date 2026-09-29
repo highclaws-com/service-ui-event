@@ -593,9 +593,7 @@ const refreshCrons = async () => {
       pagination.value.totalItems = data.total
       pagination.value.totalPages = Math.ceil(pagination.value.totalItems / pagination.value.limit)
       totalUnreadCount.value = data.total_unread
-      requestJson('/api/v1/crons/unread-total', selectedProfile.value)
-        .then((unread) => { unreadByProfile.value = unread.by_profile || {} })
-        .catch(() => {})
+      unreadByProfile.value = data.unread_by_profile || {}
     }
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: t('err_request_failed'), life: 4000 })
