@@ -7,7 +7,7 @@
       <template #start>
         <div class="header-start">
           <div class="title-block">
-            <OverlayBadge v-if="totalUnreadCount > 0" :value="totalUnreadCount > 10 ? '10+' : totalUnreadCount" severity="danger">
+            <OverlayBadge v-if="totalUnreadCount > 0" :value="badgeValue(totalUnreadCount)" severity="danger">
               <i class="pi pi-calendar" />
             </OverlayBadge>
             <i v-else class="pi pi-calendar" />
@@ -25,7 +25,7 @@
             <template #option="{ option }">
               <div class="agent-option">
                 <span>{{ option.display_name || t('default_agent') }}</span>
-                <Badge v-if="unreadByProfile[option.id]" :value="unreadByProfile[option.id] > 10 ? '10+' : unreadByProfile[option.id]" severity="danger" size="small" />
+                <Badge v-if="unreadByProfile[option.id]" :value="badgeValue(unreadByProfile[option.id])" severity="danger" size="small" />
               </div>
             </template>
           </Select>
@@ -414,6 +414,8 @@ const actionMenuItems = computed(() => {
     },
   ]
 })
+
+const badgeValue = (count) => (count > 10 ? '10+' : count)
 
 const requestJson = async (path, profile, options = {}) => {
   const separator = path.includes('?') ? '&' : '?'
