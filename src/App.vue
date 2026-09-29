@@ -7,7 +7,7 @@
       <template #start>
         <div class="header-start">
           <div class="title-block">
-            <OverlayBadge v-if="totalUnreadCount > 0" :value="badgeValue(totalUnreadCount)" severity="danger">
+            <OverlayBadge v-if="unreadByProfile[selectedProfile]" :value="badgeValue(unreadByProfile[selectedProfile])" severity="danger">
               <i class="pi pi-calendar" />
             </OverlayBadge>
             <i v-else class="pi pi-calendar" />
@@ -52,7 +52,7 @@
           <template #end>
             <div class="flex gap-2">
               <Button :label="t('refresh')" icon="pi pi-refresh" severity="secondary" :loading="loading" @click="refreshAll" />
-              <Button :label="t('mark_all_read')" icon="pi pi-check-circle" severity="primary" :disabled="totalUnreadCount === 0" @click="markAllRead" />
+              <Button :label="t('mark_all_read')" icon="pi pi-check-circle" severity="primary" :disabled="!unreadByProfile[selectedProfile]" @click="markAllRead" />
             </div>
           </template>
         </Toolbar>
@@ -310,7 +310,6 @@ const messageLoading = ref(false)
 const messageError = ref('')
 const crons = ref([])
 const unreadByProfile = ref({})
-const totalUnreadCount = computed(() => unreadByProfile.value[selectedProfile.value] || 0)
 const pagination = ref({
   page: 0,
   limit: 5,
