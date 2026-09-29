@@ -7,7 +7,7 @@
       <template #start>
         <div class="header-start">
           <div class="title-block">
-            <OverlayBadge v-if="totalUnreadCount > 0" :value="badgeValue(totalUnreadCount)" severity="danger">
+            <OverlayBadge v-if="totalUnreadCount > 0" :value="totalUnreadCount > 10 ? '10+' : totalUnreadCount" severity="danger">
               <i class="pi pi-calendar" />
             </OverlayBadge>
             <i v-else class="pi pi-calendar" />
@@ -16,27 +16,16 @@
           <Select
             v-model="selectedProfile"
             :options="agents"
-            :optionLabel="agentLabel"
+            :optionLabel="agent => agent.display_name || t('default_agent')"
             optionValue="id"
             aria-label="Agent"
             :disabled="loading || messageLoading"
             @change="changeProfile"
           >
-            <template #value="slotProps">
-              <div class="agent-value">
-                <span>{{ agentLabel(agents.find(agent => agent.id === slotProps.value) || {}) }}</span>
-                <span v-if="otherAgentsUnreadCount > 0" class="agent-unread-dot" />
-              </div>
-            </template>
-            <template #option="slotProps">
+            <template #option="{ option }">
               <div class="agent-option">
-                <span>{{ agentLabel(slotProps.option) }}</span>
-                <Badge
-                  v-if="unreadByProfile[slotProps.option.id] > 0"
-                  :value="badgeValue(unreadByProfile[slotProps.option.id])"
-                  severity="danger"
-                  size="small"
-                />
+                <span>{{ option.display_name || t('default_agent') }}</span>
+                <Badge v-if="unreadByProfile[option.id]" :value="unreadByProfile[option.id] > 10 ? '10+' : unreadByProfile[option.id]" severity="danger" size="small" />
               </div>
             </template>
           </Select>
@@ -322,11 +311,6 @@ const messageError = ref('')
 const crons = ref([])
 const totalUnreadCount = ref(0)
 const unreadByProfile = ref({})
-const otherAgentsUnreadCount = computed(() =>
-  Object.entries(unreadByProfile.value)
-    .filter(([profile]) => profile !== selectedProfile.value)
-    .reduce((sum, [, count]) => sum + count, 0)
-)
 const pagination = ref({
   page: 0,
   limit: 5,
@@ -440,25 +424,6 @@ const requestJson = async (path, profile, options = {}) => {
   const data = await response.json()
   if (!response.ok) throw new Error(data.detail || data.error || response.statusText)
   return data
-}
-
-const agentLabel = (agent) => agent.display_name || t('default_agent')
-const badgeValue = (count) => (count > 10 ? '10+' : count)
-
-const refreshUnreadByProfile = async () => {
-  if (isLayoutDebug) {
-    unreadByProfile.value = { default: 15, research: 3 }
-    return
-  }
-  try {
-    const response = await fetch(`${apiBase}/api/v1/crons/unread-total`, {
-      headers: { Accept: 'application/json' },
-    })
-    if (!response.ok) throw new Error(response.statusText)
-    unreadByProfile.value = (await response.json()).by_profile || {}
-  } catch (err) {
-    // Per-agent counts are supplementary; keep the last known values.
-  }
 }
 
 const mockCrons = () => [
@@ -603,7 +568,6 @@ const mockMsgs = (cron) => [
 
 const refreshCrons = async () => {
   loading.value = true
-  refreshUnreadByProfile()
   try {
     if (isLayoutDebug) {
       // crons.value = [] /* uncomment to test placeholder image */
@@ -611,6 +575,7 @@ const refreshCrons = async () => {
       pagination.value.totalItems = 42
       pagination.value.totalPages = 9
       totalUnreadCount.value = 15
+      unreadByProfile.value = { default: 15 }
     } else {
       const offset = pagination.value.page * pagination.value.limit
       const sortStr = sortOrder.value === 1 ? 'asc' : 'desc'
@@ -626,6 +591,9 @@ const refreshCrons = async () => {
       pagination.value.totalItems = data.total
       pagination.value.totalPages = Math.ceil(pagination.value.totalItems / pagination.value.limit)
       totalUnreadCount.value = data.total_unread
+      requestJson('/api/v1/crons/unread-total', selectedProfile.value)
+        .then((unread) => { unreadByProfile.value = unread.by_profile || {} })
+        .catch(() => {})
     }
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: t('err_request_failed'), life: 4000 })
@@ -849,7 +817,7 @@ onMounted(async () => {
   applyTheme(isDark.value)
   try {
     if (isLayoutDebug) {
-      agents.value = [{ id: 'default' }, { id: 'research', display_name: 'Research' }]
+      agents.value = [{ id: 'default' }]
     } else {
       const response = await fetch('/mgr/api/v1/agents', {
         headers: { Accept: 'application/json' }
@@ -929,23 +897,12 @@ onMounted(async () => {
   gap: 1rem;
 }
 
-.agent-value,
 .agent-option {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.agent-option {
   width: 100%;
+  align-items: center;
   justify-content: space-between;
-}
-
-.agent-unread-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--p-red-500);
+  gap: 0.5rem;
 }
 
 .toolbar-title {
