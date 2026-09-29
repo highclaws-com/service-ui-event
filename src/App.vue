@@ -309,8 +309,8 @@ const loading = ref(false)
 const messageLoading = ref(false)
 const messageError = ref('')
 const crons = ref([])
-const totalUnreadCount = ref(0)
 const unreadByProfile = ref({})
+const totalUnreadCount = computed(() => unreadByProfile.value[selectedProfile.value] || 0)
 const pagination = ref({
   page: 0,
   limit: 5,
@@ -576,7 +576,6 @@ const refreshCrons = async () => {
       crons.value = mockCrons()
       pagination.value.totalItems = 42
       pagination.value.totalPages = 9
-      totalUnreadCount.value = 15
       unreadByProfile.value = { default: 15 }
     } else {
       const offset = pagination.value.page * pagination.value.limit
@@ -592,7 +591,6 @@ const refreshCrons = async () => {
       crons.value = data.data
       pagination.value.totalItems = data.total
       pagination.value.totalPages = Math.ceil(pagination.value.totalItems / pagination.value.limit)
-      totalUnreadCount.value = data.total_unread
       unreadByProfile.value = data.unread_by_profile || {}
     }
   } catch (err) {
@@ -632,7 +630,6 @@ const changeProfile = async () => {
   activeCron.value = null
   actionPopover.value?.hide()
   crons.value = []
-  totalUnreadCount.value = 0
   pagination.value.page = 0
   await refreshCrons()
 }
