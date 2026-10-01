@@ -25,7 +25,7 @@
             <template #option="{ option }">
               <div class="agent-option">
                 <span>{{ option.display_name || t('default_agent') }}</span>
-                <Badge v-if="unreadByProfile[option.id]" :value="badgeValue(unreadByProfile[option.id])" severity="danger" size="small" />
+                <span v-if="unreadByProfile[option.id]" class="unread-count">({{ badgeValue(unreadByProfile[option.id]) }})</span>
               </div>
             </template>
           </Select>
@@ -273,7 +273,6 @@ import 'dayjs/locale/ko'
 import 'dayjs/locale/pt-br'
 import 'dayjs/locale/zh-cn'
 import 'dayjs/locale/zh-tw'
-import Badge from 'primevue/badge'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import ConfirmDialog from 'primevue/confirmdialog'
@@ -900,6 +899,11 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+.unread-count {
+  font-weight: 700;
+  font-size: 0.8125rem;
 }
 
 .toolbar-title {
