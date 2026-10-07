@@ -12,7 +12,7 @@
   "created_at": "建立時間",
   "state": "狀態",
   "toggle_time_format": "切換時間格式",
-  "no_crons": "請要求你的 AI 助理新增排程工作。",
+  "no_crons": "請要求你的 AI 助手新增排程工作。",
   "event_messages": "執行記錄",
   "mark_read": "標示為已讀",
   "mark_unread": "標示為未讀",

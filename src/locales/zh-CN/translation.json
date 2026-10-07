@@ -16,7 +16,7 @@
   "event_messages": "运行记录",
   "mark_read": "标记为已读",
   "mark_unread": "标记为未读",
-  "prompt": "Agent 任务",
+  "prompt": "AI 助手任务",
   "script": "脚本",
   "empty_trigger": "没有提供提示词或脚本。",
   "no_messages": "该任务还没有任何运行记录。",
