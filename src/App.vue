@@ -591,6 +591,11 @@ const refreshCrons = async () => {
       pagination.value.totalItems = data.total
       pagination.value.totalPages = Math.ceil(pagination.value.totalItems / pagination.value.limit)
       unreadByProfile.value = data.unread_by_profile || {}
+      const lastPage = Math.max(0, pagination.value.totalPages - 1)
+      if (pagination.value.page > lastPage) {
+        pagination.value.page = lastPage
+        await refreshCrons()
+      }
     }
   } catch (err) {
     toast.add({ severity: 'error', summary: t('error'), detail: t('err_request_failed'), life: 4000 })
