@@ -11,7 +11,7 @@
               <i class="pi pi-calendar" />
             </OverlayBadge>
             <i v-else class="pi pi-calendar" />
-            <span class="toolbar-title">{{ t('app_title') }}</span>
+            <span class="reflected-section-title">{{ t('app_title') }}</span>
           </div>
           <Select
             v-model="selectedProfile"
@@ -911,8 +911,20 @@ onMounted(async () => {
   font-size: 0.8125rem;
 }
 
-.toolbar-title {
+.reflected-section-title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
   font-weight: 700;
+  color: var(--p-orange-600);
+  letter-spacing: 0.01em;
+  padding: 0 0.08em;
+  background: linear-gradient(
+    to top,
+    rgb(234 88 12 / 0.16) 0 42%,
+    transparent 42% 100%
+  );
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .main-container {
