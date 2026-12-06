@@ -5,31 +5,32 @@
 
     <Toolbar class="header-glass">
       <template #start>
-        <div class="header-start">
-          <div class="title-block">
-            <OverlayBadge v-if="totalUnreadCount > 0" :value="badgeValue(totalUnreadCount)" severity="danger">
-              <i class="pi pi-calendar" />
-            </OverlayBadge>
-            <i v-else class="pi pi-calendar" />
-            <span class="reflected-section-title">{{ t('app_title') }}</span>
-          </div>
-          <Select
-            v-model="selectedProfile"
-            :options="agents"
-            :optionLabel="agent => agent.display_name || t('default_agent')"
-            optionValue="id"
-            aria-label="Agent"
-            :disabled="loading || messageLoading"
-            @change="changeProfile"
-          >
-            <template #option="{ option }">
-              <div class="agent-option">
-                <span>{{ option.display_name || t('default_agent') }}</span>
-                <span v-if="unreadByProfile[option.id]" class="unread-count">({{ badgeValue(unreadByProfile[option.id]) }})</span>
-              </div>
-            </template>
-          </Select>
+        <div class="title-block">
+          <OverlayBadge v-if="totalUnreadCount > 0" :value="badgeValue(totalUnreadCount)" severity="danger">
+            <i class="pi pi-calendar" />
+          </OverlayBadge>
+          <i v-else class="pi pi-calendar" />
+          <span class="reflected-section-title">{{ t('app_title') }}</span>
         </div>
+      </template>
+      <template #center>
+        <Select
+          v-model="selectedProfile"
+          :options="agents"
+          :optionLabel="agent => agent.display_name || t('default_agent')"
+          optionValue="id"
+          aria-label="Agent"
+          class="agent-select"
+          :disabled="loading || messageLoading"
+          @change="changeProfile"
+        >
+          <template #option="{ option }">
+            <div class="agent-option">
+              <span>{{ option.display_name || t('default_agent') }}</span>
+              <span v-if="unreadByProfile[option.id]" class="unread-count">({{ badgeValue(unreadByProfile[option.id]) }})</span>
+            </div>
+          </template>
+        </Select>
       </template>
       <template #end>
         <div class="actions-group">
@@ -851,12 +852,6 @@ onMounted(async () => {
   border-color: color-mix(in srgb, var(--p-surface-700) 30%, transparent);
 }
 
-.header-start {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
 .title-block,
 .drawer-header,
 .sortable-header,
@@ -1191,6 +1186,11 @@ onMounted(async () => {
 
   .header-glass :deep(.p-toolbar-center) {
     flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .agent-select {
+    width: 100%;
     min-width: 0;
   }
 
