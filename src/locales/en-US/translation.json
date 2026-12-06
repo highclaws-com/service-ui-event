@@ -1,6 +1,7 @@
 {
   "app_title": "Scheduled Tasks",
   "default_agent": "Default_Assistant",
+  "switch_agent": "Switch agent",
   "light_mode": "Light mode",
   "dark_mode": "Dark mode",
   "language": "Language",

@@ -1,6 +1,7 @@
 {
   "app_title": "Tarefas agendadas",
   "default_agent": "Assistente_padrão",
+  "switch_agent": "Trocar de agente",
   "light_mode": "Modo claro",
   "dark_mode": "Modo escuro",
   "language": "Idioma",

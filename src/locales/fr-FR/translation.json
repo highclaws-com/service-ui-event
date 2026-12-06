@@ -1,6 +1,7 @@
 {
   "app_title": "Taches planifiees",
   "default_agent": "Assistant_par_défaut",
+  "switch_agent": "Changer d’agent",
   "light_mode": "Mode clair",
   "dark_mode": "Mode sombre",
   "language": "Langue",

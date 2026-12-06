@@ -1,6 +1,7 @@
 {
   "app_title": "Tareas programadas",
   "default_agent": "Asistente_predeterminado",
+  "switch_agent": "Cambiar de agente",
   "light_mode": "Modo claro",
   "dark_mode": "Modo oscuro",
   "language": "Idioma",

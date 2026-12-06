@@ -6,34 +6,29 @@
     <Toolbar class="header-glass">
       <template #start>
         <div class="title-block">
-          <OverlayBadge v-if="totalUnreadCount > 0" :value="badgeValue(totalUnreadCount)" severity="danger">
-            <i class="pi pi-calendar" />
-          </OverlayBadge>
-          <i v-else class="pi pi-calendar" />
+          <i class="pi pi-calendar" />
           <span class="reflected-section-title">{{ t('app_title') }}</span>
         </div>
       </template>
-      <template #center>
-        <Select
-          v-model="selectedProfile"
-          :options="agents"
-          :optionLabel="agent => agent.display_name || t('default_agent')"
-          optionValue="id"
-          aria-label="Agent"
-          class="agent-select"
-          :disabled="loading || messageLoading"
-          @change="changeProfile"
-        >
-          <template #option="{ option }">
-            <div class="agent-option">
-              <span>{{ option.display_name || t('default_agent') }}</span>
-              <span v-if="unreadByProfile[option.id]" class="unread-count">({{ badgeValue(unreadByProfile[option.id]) }})</span>
-            </div>
-          </template>
-        </Select>
-      </template>
       <template #end>
         <div class="actions-group">
+          <Button
+            text
+            rounded
+            :aria-label="t('switch_agent')"
+            :title="t('switch_agent')"
+            aria-haspopup="menu"
+            aria-controls="agent-menu"
+            :disabled="!agents.length || loading || messageLoading"
+            @click="agentMenu.toggle($event)"
+          >
+            <OverlayBadge v-if="selectedUnreadCount" :value="badgeValue(selectedUnreadCount)" severity="danger" class="avatar-badge">
+              <Avatar v-bind="selectedAvatar" shape="circle" aria-hidden="true" />
+            </OverlayBadge>
+            <Avatar v-else v-bind="selectedAvatar" shape="circle" aria-hidden="true" />
+            <i class="pi pi-arrow-right-arrow-left" aria-hidden="true" />
+          </Button>
+          <Menu id="agent-menu" ref="agentMenu" :model="agentMenuItems" popup />
           <Button :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'" text rounded :aria-label="isDark ? t('light_mode') : t('dark_mode')" @click="toggleTheme" />
           <Button icon="pi pi-language" text rounded :aria-label="t('language')" @click="onLangClick" />
           <Menu ref="langMenu" :model="langItems" :popup="true" />
@@ -53,7 +48,7 @@
           <template #end>
             <div class="flex gap-2">
               <Button :label="t('refresh')" icon="pi pi-refresh" severity="secondary" :loading="loading" @click="refreshAll" />
-              <Button :label="t('mark_all_read')" icon="pi pi-check-circle" severity="primary" :disabled="!unreadByProfile[selectedProfile]" @click="markAllRead" />
+              <Button :label="t('mark_all_read')" icon="pi pi-check-circle" severity="primary" :disabled="!selectedUnreadCount" @click="markAllRead" />
             </div>
           </template>
         </Toolbar>
@@ -274,6 +269,7 @@ import 'dayjs/locale/ko'
 import 'dayjs/locale/pt-br'
 import 'dayjs/locale/zh-cn'
 import 'dayjs/locale/zh-tw'
+import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import ConfirmDialog from 'primevue/confirmdialog'
@@ -288,8 +284,8 @@ import Popover from 'primevue/popover'
 import Tag from 'primevue/tag'
 import Toast from 'primevue/toast'
 import ToggleSwitch from 'primevue/toggleswitch'
-import Select from 'primevue/select'
 import Toolbar from 'primevue/toolbar'
+import { avatarProps } from './components/agentAvatar.js'
 import EventJsonRenderer from './components/EventJsonRenderer.vue'
 import cronsPlaceholder from './assets/claw-timer-bkgd.png'
 
@@ -304,13 +300,27 @@ const isLayoutDebug = import.meta.env.VITE_UI_LAYOUT_DEBUG === 'true'
 const showPaused = ref(true)
 const agents = ref([])
 const selectedProfile = ref('default')
+const selectedAvatar = computed(() => {
+  const agent = agents.value.find(agent => agent.id === selectedProfile.value)
+  return avatarProps(agent?.display_name || t('default_agent'))
+})
+const agentMenu = ref()
+const agentMenuItems = computed(() => agents.value.map(agent => {
+  const name = agent.display_name || t('default_agent')
+  const unread = unreadByProfile.value[agent.id] ?? 0
+  return {
+    label: `${name} (${badgeValue(unread)})`,
+    icon: agent.id === selectedProfile.value ? 'pi pi-check' : 'pi pi-check invisible',
+    command: () => changeProfile(agent.id)
+  }
+}))
 const showDetailedCreatedTime = ref(false)
 const loading = ref(false)
 const messageLoading = ref(false)
 const messageError = ref('')
 const crons = ref([])
 const unreadByProfile = ref({})
-const totalUnreadCount = computed(() => Object.values(unreadByProfile.value).reduce((sum, count) => sum + count, 0))
+const selectedUnreadCount = computed(() => unreadByProfile.value[selectedProfile.value] || 0)
 const pagination = ref({
   page: 0,
   limit: 5,
@@ -628,7 +638,8 @@ const refreshAll = async () => {
   if (selectedCron.value) await loadMessages(selectedCron.value)
 }
 
-const changeProfile = async () => {
+const changeProfile = async (id) => {
+  selectedProfile.value = id
   drawerVisible.value = false
   selectedCronId.value = null
   selectedMessages.value = []
@@ -819,7 +830,10 @@ onMounted(async () => {
   applyTheme(isDark.value)
   try {
     if (isLayoutDebug) {
-      agents.value = [{ id: 'default' }]
+      agents.value = [
+        { id: 'default' },
+        { id: 'research', display_name: 'Research Assistant' },
+      ]
     } else {
       const response = await fetch('/mgr/api/v1/agents', {
         headers: { Accept: 'application/json' }
@@ -880,7 +894,7 @@ onMounted(async () => {
   color: var(--p-primary-500);
 }
 
-.title-block :deep(.p-badge) {
+.avatar-badge :deep(.p-badge) {
   font-size: 0.65rem;
   min-width: 1.25rem;
   height: 1.25rem;
@@ -891,19 +905,6 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 1rem;
-}
-
-.agent-option {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.unread-count {
-  font-weight: 700;
-  font-size: 0.8125rem;
 }
 
 .reflected-section-title {
@@ -1182,16 +1183,6 @@ onMounted(async () => {
 
   .header-glass :deep(.p-toolbar) {
     flex-wrap: nowrap;
-  }
-
-  .header-glass :deep(.p-toolbar-center) {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .agent-select {
-    width: 100%;
-    min-width: 0;
   }
 
   .header-glass :deep(.p-toolbar-end) {

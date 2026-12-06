@@ -1,6 +1,7 @@
 {
   "app_title": "スケジュールタスク",
   "default_agent": "デフォルトアシスタント",
+  "switch_agent": "エージェントを切り替える",
   "light_mode": "ライトモード",
   "dark_mode": "ダークモード",
   "language": "言語",

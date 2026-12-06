@@ -1,6 +1,7 @@
 {
   "app_title": "排程工作",
   "default_agent": "預設助手",
+  "switch_agent": "切換助手",
   "light_mode": "淺色模式",
   "dark_mode": "深色模式",
   "language": "語言",
